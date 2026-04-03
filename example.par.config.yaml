@@ -1,0 +1,26 @@
+# Example par global configuration
+# Place this file at ~/.par.yaml (or set PAR_CONFIG env var to a custom path)
+
+# Map CLI IDE commands to actual binaries.
+# Keys match the par subcommand names (e.g. 'par workspace code', 'par workspace cursor').
+# Values are the binary resolved via PATH — shell aliases are not available to par.
+# If a key is missing, par uses the command name as-is.
+ide:
+  code: code-insiders      # 'par workspace code' runs code-insiders
+  cursor: cursor            # 'par workspace cursor' runs cursor
+  # zed: zed               # Add any IDE you use
+
+# Default behavior for session and workspace creation.
+# CLI flags (--pull-default, --no-pull-default, --open, --no-open, --base)
+# always override these values.
+defaults:
+  pull_default: false       # Pull default branch before creating worktree branches
+  open_after_create: false  # Auto-open tmux session after creation
+  # base_branch: main       # Default base branch (null = current HEAD)
+
+# Override par's data directory (default: ~/.local/share/par or $XDG_DATA_HOME/par)
+# data_dir: ~/my-par-data
+
+# Tmux settings
+# tmux:
+#   default_shell: /bin/zsh

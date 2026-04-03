@@ -580,9 +580,40 @@ par ls                     # Shows all sessions globally
 
 ## Configuration
 
+### Global Config (`~/.par.yaml`)
+
+Par supports a global configuration file at `~/.par.yaml` for setting user-level defaults. Override the location with the `PAR_CONFIG` environment variable.
+
+```yaml
+# ~/.par.yaml
+
+# Map CLI IDE commands to actual binaries (shell aliases don't work in subprocess calls)
+ide:
+  code: code-insiders      # 'par workspace code' runs code-insiders
+  cursor: cursor            # 'par workspace cursor' runs cursor
+
+# Default behavior for session and workspace creation
+# CLI flags always override these values
+defaults:
+  pull_default: true        # Pull default branch before creating worktree branches
+  open_after_create: false  # Auto-open tmux session after creation
+  base_branch: main         # Default base branch (null = current HEAD)
+
+# Override par's data directory
+# data_dir: ~/my-par-data
+
+# Tmux settings
+# tmux:
+#   default_shell: /bin/zsh
+```
+
+**Override precedence**: CLI flags (`--pull-default`, `--no-pull-default`, `--open`, `--no-open`, `--base`) always take priority over config values. Config values take priority over hardcoded defaults.
+
+See [example.par.config.yaml](example.par.config.yaml) for a full annotated example.
+
 ### Data Directory
 
-Par stores its data in `~/.local/share/par/` (or `$XDG_DATA_HOME/par/`):
+Par stores its data in `~/.local/share/par/` (or `$XDG_DATA_HOME/par/`, or the `data_dir` from config):
 
 ```
 ~/.local/share/par/

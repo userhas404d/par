@@ -56,7 +56,27 @@ def get_git_repo_root() -> Path:
 
 
 def get_data_dir() -> Path:
-    """Get par's data directory."""
+    """Get par's data directory.
+
+    Priority: PAR_DATA_DIR env > config data_dir > XDG_DATA_HOME/par > ~/.local/share/par
+    """
+    # Check env var first (highest priority)
+    env_data_dir = os.getenv("PAR_DATA_DIR")
+    if env_data_dir:
+        data_dir = Path(env_data_dir).expanduser()
+        data_dir.mkdir(parents=True, exist_ok=True)
+        return data_dir
+
+    # Check config file (import here to avoid circular imports)
+    from . import config
+
+    cfg = config.load_config()
+    if cfg.data_dir:
+        data_dir = Path(cfg.data_dir).expanduser()
+        data_dir.mkdir(parents=True, exist_ok=True)
+        return data_dir
+
+    # Fall back to XDG or default
     xdg_data_home = os.getenv("XDG_DATA_HOME")
     if xdg_data_home:
         data_dir = Path(xdg_data_home) / "par"

@@ -4,7 +4,7 @@ from typing import Annotated, List, Optional
 
 import typer
 
-from . import core, workspace
+from . import config, core, workspace
 
 app = typer.Typer(
     name="par",
@@ -73,22 +73,23 @@ def start(
         typer.Option(
             "--base",
             "-b",
-            help="Base branch/reference to branch from (defaults to current HEAD commit)",
+            help="Base branch/reference to branch from (defaults to config or current HEAD)",
         ),
     ] = None,
     open_session: Annotated[
-        bool,
+        Optional[bool],
         typer.Option(
-            "--open", help="Automatically open/attach to the session after creation."
+            "--open/--no-open",
+            help="Automatically open/attach to the session after creation.",
         ),
-    ] = False,
+    ] = None,
     pull_default: Annotated[
-        bool,
+        Optional[bool],
         typer.Option(
-            "--pull-default",
+            "--pull-default/--no-pull-default",
             help="Pull the default branch (via origin/HEAD) before creating the worktree branch",
         ),
-    ] = False,
+    ] = None,
 ):
     """
     Start a new git worktree and tmux session.
@@ -96,12 +97,16 @@ def start(
     The new branch starts from current HEAD unless --base is provided.
     Labels must be globally unique across all repositories.
     """
+    cfg = config.load_config()
+    resolved_open = open_session if open_session is not None else cfg.defaults.open_after_create
+    resolved_pull = pull_default if pull_default is not None else cfg.defaults.pull_default
+    resolved_base = base_branch if base_branch is not None else cfg.defaults.base_branch
     core.start_session(
         label,
         repo_path=path,
-        open_session=open_session,
-        base_branch=base_branch,
-        pull_default=pull_default,
+        open_session=resolved_open,
+        base_branch=resolved_base,
+        pull_default=resolved_pull,
     )
 
 
@@ -270,22 +275,29 @@ def workspace_start(
         ),
     ] = None,
     open_session: Annotated[
-        bool,
-        typer.Option("--open", help="Automatically open the workspace after creation"),
-    ] = False,
-    pull_default: Annotated[
-        bool,
+        Optional[bool],
         typer.Option(
-            "--pull-default",
+            "--open/--no-open",
+            help="Automatically open the workspace after creation",
+        ),
+    ] = None,
+    pull_default: Annotated[
+        Optional[bool],
+        typer.Option(
+            "--pull-default/--no-pull-default",
             help="Pull each repo's default branch (via origin/HEAD) before creating workspace branches",
         ),
-    ] = False,
+    ] = None,
 ):
     """
     Start a new multi-repository workspace.
     Creates worktrees and branches for multiple repos in a single tmux session.
     Labels must be globally unique across all repositories and workspaces.
     """
+    cfg = config.load_config()
+    resolved_open = open_session if open_session is not None else cfg.defaults.open_after_create
+    resolved_pull = pull_default if pull_default is not None else cfg.defaults.pull_default
+
     # Parse comma-separated repos
     repo_list = None
     if repos:
@@ -295,8 +307,8 @@ def workspace_start(
         label,
         workspace_path=path,
         repos=repo_list,
-        open_session=open_session,
-        pull_default=pull_default,
+        open_session=resolved_open,
+        pull_default=resolved_pull,
     )
 
 

@@ -8,7 +8,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from . import core, initialization, operations, utils
+from . import config, core, initialization, operations, utils
 
 
 # Simplified workspace management - now workspaces are just special sessions
@@ -295,18 +295,20 @@ def open_workspace_in_ide(label: str, ide: str):
     # Generate and save workspace file
     workspace_file = utils.save_vscode_workspace_file(label, repos_data)
 
+    # Resolve the actual IDE binary via config's ide map
+    resolved_ide = config.resolve_ide_command(ide)
+
     # Open in specified IDE
     try:
-        if ide == "code":
-            operations.run_cmd([ide, str(workspace_file)])
-            typer.secho(f"Opening workspace '{label}' in VSCode...", fg="green")
-        elif ide == "cursor":
-            operations.run_cmd([ide, str(workspace_file)])
-            typer.secho(f"Opening workspace '{label}' in Cursor...", fg="green")
-        else:
-            typer.secho(f"Error: Unsupported IDE '{ide}'", fg="red", err=True)
-            raise typer.Exit(1)
+        operations.run_cmd([resolved_ide, str(workspace_file)])
+        typer.secho(
+            f"Opening workspace '{label}' in {resolved_ide}...", fg="green"
+        )
     except Exception as e:
-        typer.secho(f"Error opening {ide}: {e}", fg="red", err=True)
-        typer.echo(f"Make sure {ide} is installed and in your PATH.")
+        typer.secho(f"Error opening {resolved_ide}: {e}", fg="red", err=True)
+        typer.echo(f"Make sure {resolved_ide} is installed and in your PATH.")
+        if resolved_ide != ide:
+            typer.echo(
+                f"(Resolved '{ide}' -> '{resolved_ide}' via ~/.par.yaml ide config)"
+            )
         raise typer.Exit(1)

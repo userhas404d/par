@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from . import cli, core, operations
+from . import cli, config, core, operations
 
 
 @patch("par.cli.core.start_session")

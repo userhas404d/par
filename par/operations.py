@@ -250,8 +250,14 @@ def tmux_session_exists(session_name: str) -> bool:
 
 def create_tmux_session(session_name: str, worktree_path: Path):
     """Create a new detached tmux session."""
+    from . import config
+
     _check_tmux()
     cmd = ["tmux", "new-session", "-d", "-s", session_name, "-c", str(worktree_path)]
+
+    cfg = config.load_config()
+    if cfg.tmux.default_shell:
+        cmd.extend(["-e", f"SHELL={cfg.tmux.default_shell}"])
 
     try:
         run_cmd(cmd)
